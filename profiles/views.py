@@ -62,9 +62,8 @@ def profile_page(request):
             messages.success(request, "Profile picture uploaded successfully!")
 
         except Exception as error:
-    import traceback
-    traceback.print_exc()
-    messages.error(request, f"Upload failed: {str(error)}")
+    print("UPLOAD ERROR:", str(error))
+    messages.error(request, "Upload failed. Please check your Blob storage settings.")
 
         return redirect("/")
 
