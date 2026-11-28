@@ -8,6 +8,7 @@ class Profile(models.Model):
     location = models.CharField(max_length=120, blank=True, default="Philippines")
     profile_picture = models.ImageField(upload_to="profile_pictures/", blank=True, null=True)
     updated_at = models.DateTimeField(auto_now=True)
+    profile_picture_url = models.URLField(blank=True, null=True)
 
     def __str__(self):
         return self.name
