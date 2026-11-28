@@ -1,3 +1,4 @@
+
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -8,106 +9,329 @@
   <link rel="stylesheet" href="{% static 'profiles/css/style.css' %}">
 </head>
 <body>
+
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" href="{% url 'profile' %}" aria-label="Home">f</a>
-    <div class="search"><span>⌕</span><input type="search" placeholder="Search Facebook"></div>
+
+    <div class="search">
+      <span>⌕</span>
+      <input type="search" placeholder="Search Facebook">
+    </div>
+
     <nav class="main-nav">
       <a class="nav-link active" href="#home" aria-label="Home">⌂</a>
       <a class="nav-link" href="#friends" aria-label="Friends">♧</a>
       <a class="nav-link" href="#posts" aria-label="Posts">▤</a>
     </nav>
-    <div class="top-actions"><span class="circle-action">☰</span><span class="circle-action">✉</span><span class="circle-action">♢</span><div class="mini-avatar">{% if profile.profile_picture %}<img src="{{ profile.profile_picture.url }}" alt="Profile">{% else %}{{ profile.name|first|upper }}{% endif %}</div></div>
+
+    <div class="top-actions">
+      <span class="circle-action">☰</span>
+      <span class="circle-action">✉</span>
+      <span class="circle-action">♢</span>
+
+      <div class="mini-avatar">
+        {% if profile_picture_url %}
+          <img src="{{ profile_picture_url }}" alt="Profile">
+        {% else %}
+          {{ profile.name|first|upper }}
+        {% endif %}
+      </div>
+    </div>
   </div>
 </header>
 
 <main class="page" id="home">
+
   <section class="profile-card">
+
     <div class="cover">
-      <div class="cover-shape shape-one"></div><div class="cover-shape shape-two"></div>
+      <div class="cover-shape shape-one"></div>
+      <div class="cover-shape shape-two"></div>
+
       <div class="cover-caption">YOUR STORY. YOUR SPACE.</div>
-      <button class="cover-button" type="button">▣ <span>Edit cover photo</span></button>
+
+      <button class="cover-button" type="button">
+        ▣ <span>Edit cover photo</span>
+      </button>
     </div>
+
     <div class="profile-heading">
+
       <div class="profile-avatar-wrap">
-        {% if profile.profile_picture %}
-          <img class="profile-avatar" src="{{ profile.profile_picture.url }}" alt="{{ profile.name }} profile picture">
+
+        {% if profile_picture_url %}
+          <img
+            class="profile-avatar"
+            src="{{ profile_picture_url }}"
+            alt="{{ profile.name }} profile picture"
+          >
         {% else %}
-          <div class="profile-avatar avatar-placeholder">{{ profile.name|first|upper }}</div>
+          <div class="profile-avatar avatar-placeholder">
+            {{ profile.name|first|upper }}
+          </div>
         {% endif %}
+
         <span class="online-dot"></span>
       </div>
+
       <div class="profile-title">
         <h1>{{ profile.name }}</h1>
         <p>6 friends · Building memories and connections</p>
       </div>
+
       <div class="profile-buttons">
-        <button class="primary-button" type="button" onclick="document.getElementById('photo-dialog').showModal()">＋ <span>Edit profile photo</span></button>
-        <button class="secondary-button" type="button">✎ <span>Edit profile</span></button>
+        <button
+          class="primary-button"
+          type="button"
+          onclick="document.getElementById('photo-dialog').showModal()"
+        >
+          ＋ <span>Edit profile photo</span>
+        </button>
+
+        <button class="secondary-button" type="button">
+          ✎ <span>Edit profile</span>
+        </button>
       </div>
+
     </div>
+
     <div class="tabs">
-      <a class="selected" href="#posts">Posts</a><a href="#about">About</a><a href="#friends">Friends</a><a href="#photos">Photos</a>
+      <a class="selected" href="#posts">Posts</a>
+      <a href="#about">About</a>
+      <a href="#friends">Friends</a>
+      <a href="#photos">Photos</a>
       <button class="more-button">•••</button>
     </div>
+
   </section>
 
   {% if messages %}
-    <div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>
+    <div class="messages">
+      {% for message in messages %}
+        <div class="message {{ message.tags }}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
   {% endif %}
 
   <div class="content-grid">
+
     <aside class="left-column">
+
       <section class="panel intro" id="about">
         <h2>Intro</h2>
+
         <p class="bio">{{ profile.bio }}</p>
-        <div class="info-row"><span class="info-icon">▣</span><span>Works at <strong>{{ profile.workplace }}</strong></span></div>
-        <div class="info-row"><span class="info-icon">▤</span><span>Studied at <strong>{{ profile.education }}</strong></span></div>
-        <div class="info-row"><span class="info-icon">⌖</span><span>Lives in <strong>{{ profile.location }}</strong></span></div>
+
+        <div class="info-row">
+          <span class="info-icon">▣</span>
+          <span>Works at <strong>{{ profile.workplace }}</strong></span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-icon">▤</span>
+          <span>Studied at <strong>{{ profile.education }}</strong></span>
+        </div>
+
+        <div class="info-row">
+          <span class="info-icon">⌖</span>
+          <span>Lives in <strong>{{ profile.location }}</strong></span>
+        </div>
+
         <button class="wide-secondary">Edit details</button>
       </section>
 
       <section class="panel friends" id="friends">
-        <div class="panel-heading"><div><h2>Friends</h2><p>6 friends</p></div><a href="#friends">See all</a></div>
+
+        <div class="panel-heading">
+          <div>
+            <h2>Friends</h2>
+            <p>6 friends</p>
+          </div>
+
+          <a href="#friends">See all</a>
+        </div>
+
         <div class="friend-grid">
           {% for friend in friends %}
-          <div class="friend"><div class="friend-avatar friend-{{ forloop.counter }}">{{ friend.initial }}</div><strong>{{ friend.name }}</strong></div>
+            <div class="friend">
+              <div class="friend-avatar friend-{{ forloop.counter }}">
+                {{ friend.initial }}
+              </div>
+              <strong>{{ friend.name }}</strong>
+            </div>
           {% endfor %}
         </div>
+
       </section>
-      <footer class="footer-links">Privacy · Terms · Advertising · Cookies · More · © 2026</footer>
+
+      <footer class="footer-links">
+        Privacy · Terms · Advertising · Cookies · More · © 2026
+      </footer>
+
     </aside>
 
     <section class="right-column" id="posts">
+
       <section class="panel composer">
-        <div class="composer-top"><div class="small-avatar">{% if profile.profile_picture %}<img src="{{ profile.profile_picture.url }}" alt="">{% else %}{{ profile.name|first|upper }}{% endif %}</div><button class="composer-input">What's on your mind, {{ profile.name }}?</button></div>
-        <div class="composer-actions"><button>▧ <span>Photo/video</span></button><button>♙ <span>Tag friends</span></button><button>☺ <span>Feeling/activity</span></button></div>
+
+        <div class="composer-top">
+
+          <div class="small-avatar">
+            {% if profile_picture_url %}
+              <img src="{{ profile_picture_url }}" alt="">
+            {% else %}
+              {{ profile.name|first|upper }}
+            {% endif %}
+          </div>
+
+          <button class="composer-input">
+            What's on your mind, {{ profile.name }}?
+          </button>
+
+        </div>
+
+        <div class="composer-actions">
+          <button>▧ <span>Photo/video</span></button>
+          <button>♙ <span>Tag friends</span></button>
+          <button>☺ <span>Feeling/activity</span></button>
+        </div>
+
       </section>
 
-      <section class="panel posts-heading"><h2>Posts</h2><button class="filter-button">☷ Filters</button></section>
+      <section class="panel posts-heading">
+        <h2>Posts</h2>
+        <button class="filter-button">☷ Filters</button>
+      </section>
 
       {% for post in posts %}
-      <article class="panel post">
-        <div class="post-header"><div class="small-avatar">{% if profile.profile_picture %}<img src="{{ profile.profile_picture.url }}" alt="">{% else %}{{ profile.name|first|upper }}{% endif %}</div><div class="post-author"><strong>{{ profile.name }}</strong><span>{{ post.time }} · <span class="public-icon">◎</span></span></div><button class="post-menu">•••</button></div>
-        <p class="post-text">{{ post.text }}</p>
-        <div class="post-art"><div class="art-glow"></div><span class="art-mark">K.</span><span class="art-caption">KEEP<br>GROWING.</span></div>
-        <div class="post-stats"><span>👍 ❤️</span><span>{{ post.likes }} likes&nbsp;&nbsp; {{ post.comments }} comments</span></div>
-        <div class="post-actions"><button>♡ <span>Like</span></button><button>▢ <span>Comment</span></button><button>➦ <span>Share</span></button></div>
-      </article>
+
+        <article class="panel post">
+
+          <div class="post-header">
+
+            <div class="small-avatar">
+              {% if profile_picture_url %}
+                <img src="{{ profile_picture_url }}" alt="">
+              {% else %}
+                {{ profile.name|first|upper }}
+              {% endif %}
+            </div>
+
+            <div class="post-author">
+              <strong>{{ profile.name }}</strong>
+              <span>
+                {{ post.time }} ·
+                <span class="public-icon">◎</span>
+              </span>
+            </div>
+
+            <button class="post-menu">•••</button>
+
+          </div>
+
+          <p class="post-text">{{ post.text }}</p>
+
+          <div class="post-art">
+            <div class="art-glow"></div>
+            <span class="art-mark">K.</span>
+            <span class="art-caption">KEEP<br>GROWING.</span>
+          </div>
+
+          <div class="post-stats">
+            <span>👍 ❤️</span>
+            <span>
+              {{ post.likes }} likes&nbsp;&nbsp;
+              {{ post.comments }} comments
+            </span>
+          </div>
+
+          <div class="post-actions">
+            <button>♡ <span>Like</span></button>
+            <button>▢ <span>Comment</span></button>
+            <button>➦ <span>Share</span></button>
+          </div>
+
+        </article>
+
       {% endfor %}
+
     </section>
+
   </div>
 </main>
 
 <dialog id="photo-dialog" class="photo-dialog">
-  <form method="post" enctype="multipart/form-data" action="{% url 'profile' %}">
+
+  <form
+    method="POST"
+    enctype="multipart/form-data"
+    action="{% url 'profile' %}"
+  >
+
     {% csrf_token %}
-    <div class="dialog-header"><h2>Update profile picture</h2><button type="button" class="close-dialog" onclick="document.getElementById('photo-dialog').close()">×</button></div>
-    <p class="dialog-help">Choose a clear photo. JPG, PNG, or WEBP up to 5 MB.</p>
-    <label class="upload-area" for="id_profile_picture"><span class="upload-icon">↑</span><strong>Choose an image</strong><span>Browse files from your device</span>{{ form.profile_picture }}</label>
-    {% if form.profile_picture.errors %}<div class="form-errors">{{ form.profile_picture.errors }}</div>{% endif %}
-    <div class="dialog-actions"><button type="button" class="secondary-button" onclick="document.getElementById('photo-dialog').close()">Cancel</button><button type="submit" class="primary-button">Save photo</button></div>
+
+    <div class="dialog-header">
+      <h2>Update profile picture</h2>
+
+      <button
+        type="button"
+        class="close-dialog"
+        onclick="document.getElementById('photo-dialog').close()"
+      >
+        ×
+      </button>
+    </div>
+
+    <p class="dialog-help">
+      Choose a clear photo. JPG, PNG, or WEBP up to 4 MB.
+    </p>
+
+    <label class="upload-area" for="id_profile_picture">
+
+      <span class="upload-icon">↑</span>
+
+      <strong>Choose an image</strong>
+
+      <span>Browse files from your device</span>
+
+      <input
+        type="file"
+        name="profile_picture"
+        id="id_profile_picture"
+        accept="image/jpeg,image/png,image/webp"
+        required
+      >
+
+    </label>
+
+    {% if form.profile_picture.errors %}
+      <div class="form-errors">
+        {{ form.profile_picture.errors }}
+      </div>
+    {% endif %}
+
+    <div class="dialog-actions">
+
+      <button
+        type="button"
+        class="secondary-button"
+        onclick="document.getElementById('photo-dialog').close()"
+      >
+        Cancel
+      </button>
+
+      <button type="submit" class="primary-button">
+        Save photo
+      </button>
+
+    </div>
+
   </form>
+
 </dialog>
+
 </body>
 </html>
