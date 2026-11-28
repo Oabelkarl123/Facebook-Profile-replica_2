@@ -1,3 +1,4 @@
+
 import uuid
 
 from django.shortcuts import render, redirect
@@ -12,7 +13,8 @@ def profile_page(request):
     profile = Profile.objects.first()
 
     if profile is None:
-        profile = Profile.objects.create(name="Karlo")
+        messages.error(request, "Profile not found.")
+        return redirect("/")
 
     if request.method == "POST":
         uploaded_file = request.FILES.get("profile_picture")
@@ -26,11 +28,11 @@ def profile_page(request):
             return redirect("/")
 
         try:
-            # Verify that the uploaded file is actually an image.
+            # Validate the image.
             image = Image.open(uploaded_file)
+            image_format = image.format
             image.verify()
 
-            image_format = image.format
             allowed_formats = {
                 "JPEG": ("jpg", "image/jpeg"),
                 "PNG": ("png", "image/png"),
@@ -38,15 +40,18 @@ def profile_page(request):
             }
 
             if image_format not in allowed_formats:
-                messages.error(request, "Only JPG, PNG, and WEBP images are allowed.")
+                messages.error(
+                    request,
+                    "Only JPG, PNG, and WEBP images are allowed."
+                )
                 return redirect("/")
 
             extension, content_type = allowed_formats[image_format]
             uploaded_file.seek(0)
 
+            # Upload the image to Vercel Blob.
             filename = f"profile-pictures/{uuid.uuid4().hex}.{extension}"
 
-            # Upload the actual image to Vercel Blob.
             uploaded = blob.put_blob(
                 filename,
                 uploaded_file.read(),
@@ -55,20 +60,46 @@ def profile_page(request):
                 add_random_suffix=True,
             )
 
-            # Save its public URL in the database.
-            profile.profile_picture_url = uploaded.url
-            profile.save(update_fields=["profile_picture_url"])
+            # Save the image URL in Blob storage, NOT SQLite.
+            blob.put_blob(
+                "profile-data/profile-picture-url.txt",
+                uploaded.url.encode("utf-8"),
+                access="public",
+                content_type="text/plain",
+                allow_overwrite=True,
+            )
 
-            messages.success(request, "Profile picture uploaded successfully!")
+            messages.success(
+                request,
+                "Profile picture uploaded successfully!"
+            )
 
         except Exception as error:
-            print("UPLOAD ERROR:", str(error))
-            messages.error(request, "Upload failed. Please check your Blob storage settings.")
+            print("PROFILE UPLOAD ERROR:", repr(error))
+            messages.error(request, f"Upload failed: {str(error)}")
 
         return redirect("/")
+
+    # Retrieve the saved image URL from Blob storage.
+    picture_url = None
+
+    try:
+        saved_blob = blob.get_blob(
+            "profile-data/profile-picture-url.txt",
+            access="public",
+        )
+
+        if saved_blob:
+            picture_url = saved_blob.body.decode("utf-8")
+
+    except Exception as error:
+        print("PROFILE PICTURE RETRIEVAL ERROR:", repr(error))
 
     return render(
         request,
         "profiles/profile.html",
-        {"profile": profile}
+        {
+            "profile": profile,
+            "profile_picture_url": picture_url,
+        }
     )
