@@ -4,7 +4,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = "django-insecure-change-this-before-production"
 DEBUG = True
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "facebook-profile-replica-bhg6.vercel.app"]
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    ".vercel.app",
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
