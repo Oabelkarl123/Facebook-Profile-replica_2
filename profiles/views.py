@@ -1,4 +1,3 @@
-
 import uuid
 
 from django.shortcuts import render, redirect
@@ -15,13 +14,6 @@ def profile_page(request):
     if profile is None:
         messages.error(request, "Profile not found.")
         return redirect("/")
-
-    # TEMPORARILY UPDATE EXISTING PROFILE INFORMATION
-    profile.bio = "Nc."
-    profile.workplace = "CK"
-    profile.education = "College"
-    profile.location = "Philippines"
-    profile.save()
 
     if request.method == "POST":
         uploaded_file = request.FILES.get("profile_picture")
@@ -56,7 +48,7 @@ def profile_page(request):
             extension, content_type = allowed_formats[image_format]
             uploaded_file.seek(0)
 
-            # Upload image to Vercel Blob.
+            # Upload the image to Vercel Blob.
             filename = f"profile-pictures/{uuid.uuid4().hex}.{extension}"
 
             uploaded = blob.put_blob(
@@ -67,7 +59,7 @@ def profile_page(request):
                 add_random_suffix=True,
             )
 
-            # Save image URL in Blob storage.
+            # Save the image URL in Blob storage, NOT SQLite.
             blob.put_blob(
                 "profile-data/profile-picture-url.txt",
                 uploaded.url.encode("utf-8"),
@@ -87,7 +79,7 @@ def profile_page(request):
 
         return redirect("/")
 
-    # Retrieve saved image URL from Blob storage.
+    # Retrieve the saved image URL from Blob storage.
     picture_url = None
 
     try:
@@ -110,3 +102,5 @@ def profile_page(request):
             "profile_picture_url": picture_url,
         }
     )
+
+where?
