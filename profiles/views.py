@@ -103,4 +103,3 @@ def profile_page(request):
         }
     )
 
-where?
